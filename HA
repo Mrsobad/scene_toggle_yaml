@@ -1,0 +1,46 @@
+blueprint:
+  name: Sync Scene Toggle State
+  description: Turns an input_boolean on/off when a matching "on" or "off" scene is activated, so button cards can reflect scene state with color.
+  domain: automation
+  input:
+    scene_on:
+      name: On Scene
+      selector:
+        entity:
+          domain: scene
+    scene_off:
+      name: Off Scene
+      selector:
+        entity:
+          domain: scene
+    toggle_helper:
+      name: Input Boolean Helper
+      selector:
+        entity:
+          domain: input_boolean
+
+trigger:
+  - trigger: state
+    entity_id: !input scene_on
+  - trigger: state
+    entity_id: !input scene_off
+
+action:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ trigger.entity_id == scene_on }}"
+        sequence:
+          - service: input_boolean.turn_on
+            target:
+              entity_id: !input toggle_helper
+      - conditions:
+          - condition: template
+            value_template: "{{ trigger.entity_id == scene_off }}"
+        sequence:
+          - service: input_boolean.turn_off
+            target:
+              entity_id: !input toggle_helper
+variables:
+  scene_on: !input scene_on
+  scene_off: !input scene_off
